@@ -2,12 +2,16 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const { sequelize } = require('./models');
+const { notFound, errorHandler } = require('./common/middleware/errorHandler');
 
 const app = express();
 
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
+
+app.use(notFound);
+app.use(errorHandler);
 
 app.get('/health', async (req, res) => {
   try {
