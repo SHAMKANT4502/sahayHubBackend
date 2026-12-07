@@ -4,12 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest --runInBand",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "db:migrate": "sequelize-cli db:migrate",
     "db:undo": "sequelize-cli db:migrate:undo",
-    "db:status": "sequelize-cli db:migrate:status"
+    "db:status": "sequelize-cli db:migrate:status",
+    "test:coverage": "jest --runInBand --coverage",
+    "db:migrate:test": "sequelize-cli db:migrate --env test"
   },
   "repository": {
     "type": "git",
@@ -36,6 +38,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "sequelize-cli": "^6.6.5"
+    "jest": "^30.5.2",
+    "sequelize-cli": "^6.6.5",
+    "supertest": "^7.3.2"
   }
 }
