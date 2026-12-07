@@ -24,7 +24,11 @@ app.get('/health', async (req, res) => {
   }
 });
 
+// Auth routes
 app.use('/api/v1/auth', require('./modules/auth/auth.routes'));
+
+// User routes 
+app.use('/api/v1/users', require('./modules/users/users.routes'));
 
 // 5. Error handlers LAST
 app.use(notFound);
