@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { RefreshToken, User } = require('../../models');
 const AppError = require('../../common/errors/AppError');
+const {StatusCodes} = require('http-status-codes');
 const config = require('../../config/auth');
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -39,7 +40,9 @@ async function createSession(user, meta = {}) {
 }
 
 const invalidSession = () =>
-  new AppError(401, 'INVALID_REFRESH_TOKEN', 'Session expired. Please log in again.');
+  new AppError(
+      StatusCodes.UNAUTHORIZED, //401
+     'INVALID_REFRESH_TOKEN', 'Session expired. Please log in again.');
 
 async function rotateRefreshToken(rawToken, meta) {
   const record = await RefreshToken.findOne({ where: { tokenHash: hashToken(rawToken) } });
@@ -51,7 +54,9 @@ async function rotateRefreshToken(rawToken, meta) {
       { revokedAt: new Date() },
       { where: { userId: record.userId, revokedAt: null } }
     );
-    throw new AppError(401, 'REFRESH_TOKEN_REUSED', 'Session is no longer valid. Please log in again.');
+    throw new AppError(
+        StatusCodes.UNAUTHORIZED,  //401
+       'REFRESH_TOKEN_REUSED', 'Session is no longer valid. Please log in again.');
   }
 
   if (record.expiresAt < new Date()) throw invalidSession();

@@ -11,6 +11,7 @@ const makeLimiter = (limit) =>
   rateLimit({
     windowMs: 15 * 60 * 1000,
     limit,
+    skip: () => process.env.NODE_ENV === 'test', // no rate limits while testing
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: { code: 'RATE_LIMITED', message: 'Too many requests. Try again later.' } },
