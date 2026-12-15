@@ -16,6 +16,6 @@ const base = {
 
 module.exports = {
   development: { ...base, logging: console.log },
-  test: { ...base },
+  test: { ...base, database: process.env.DB_NAME_TEST || 'sahayhub_test', logging: false },
   production: { ...base },
 };

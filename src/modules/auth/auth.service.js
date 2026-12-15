@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { Op } = require('sequelize');
 const { OtpCode, User } = require('../../models');
+const {StatusCodes} = require('http-status-codes');
 const AppError = require('../../common/errors/AppError');
 const config = require('../../config/auth');
 const { sendOtp } = require('./otp.provider');
@@ -42,7 +43,9 @@ async function requestOtp(rawPhone) {
   } catch (err) {
     await record.destroy();
     console.error('OTP send failed:', err.message);
-    throw new AppError(502, 'OTP_SEND_FAILED', 'Could not send OTP. Please try again.');
+    throw new AppError(
+        StatusCodes.BAD_GATEWAY, // 502
+       'OTP_SEND_FAILED', 'Could not send OTP. Please try again.');
   }
 
   return { expiresInSeconds: config.otpTtlMinutes * 60 };
@@ -51,7 +54,9 @@ async function requestOtp(rawPhone) {
 async function verifyOtp(rawPhone, code, meta) {
   const phone = `+91${rawPhone}`;
   // One generic message for every failure, so attackers learn nothing
-  const invalid = () => new AppError(400, 'OTP_INVALID', 'Invalid or expired OTP');
+  const invalid = () => new AppError(
+      StatusCodes.BAD_REQUEST, // 400
+     'OTP_INVALID', 'Invalid or expired OTP');
 
   const record = await OtpCode.findOne({
     where: { phone, consumedAt: null, expiresAt: { [Op.gt]: new Date() } },
@@ -61,7 +66,7 @@ async function verifyOtp(rawPhone, code, meta) {
 
   if (record.attempts >= config.otpMaxAttempts) {
     throw new AppError(
-      429,
+      StatusCodes.TOO_MANY_REQUESTS, //429
       'OTP_TOO_MANY_ATTEMPTS',
       'Too many wrong attempts. Please request a new OTP.'
     );
@@ -100,7 +105,9 @@ async function verifyOtp(rawPhone, code, meta) {
   }
 
   if (user.deletedAt || !user.isActive) {
-    throw new AppError(403, 'ACCOUNT_DISABLED', 'This account is not available. Please contact support.');
+    throw new AppError(
+        StatusCodes.FORBIDDEN, //403,
+       'ACCOUNT_DISABLED', 'This account is not available. Please contact support.');
   }
 
   const session = await tokens.createSession(user, meta);
