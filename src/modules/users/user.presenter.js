@@ -4,6 +4,7 @@ function toPublicUser(user) {
     name: user.name,
     phone: user.phone,
     role: user.role,
+    profileComplete: Boolean(user.profileCompletedAt),
   };
 }
 
