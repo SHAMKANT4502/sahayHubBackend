@@ -24,6 +24,7 @@ module.exports = (sequelize) => {
         defaultValue: 'CITIZEN',
       },
       isActive: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+      profileCompletedAt: { type: DataTypes.DATE, allowNull: true },
       lat: { type: DataTypes.DECIMAL(9, 6), allowNull: true },
       lng: { type: DataTypes.DECIMAL(9, 6), allowNull: true },
     },
